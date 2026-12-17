@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reis 14.04 jb</title>
+<style>
+  *{-webkit-box-sizing:border-box;box-sizing:border-box}
+  html,body{margin:0;min-height:100%;height:100%;background:#070b18;color:#eef7ff;font:18px/1.55 Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  body{position:relative;overflow:hidden;background-image:radial-gradient(circle at 14% 18%,rgba(84,230,255,.16),transparent 34%),radial-gradient(circle at 86% 82%,rgba(139,124,255,.18),transparent 38%),linear-gradient(145deg,#070b18 0%,#0b1428 58%,#081d25 100%)}
+  body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;width:42vw;height:42vw;border-radius:50%;opacity:.34;-webkit-animation:drift 18s ease-in-out infinite alternate;animation:drift 18s ease-in-out infinite alternate}
+  body:before{left:-18vw;top:-16vw;background:radial-gradient(circle,rgba(84,230,255,.32),rgba(84,230,255,0) 70%)}
+  body:after{right:-18vw;bottom:-18vw;background:radial-gradient(circle,rgba(139,124,255,.36),rgba(139,124,255,0) 70%);-webkit-animation-delay:-7s;animation-delay:-7s}
+  #state,#out{display:none!important}
+  main{position:relative;z-index:1;min-height:100%;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:24px}
+  .panel{position:relative;width:100%;max-width:560px;padding:34px 28px 28px;border:1px solid rgba(157,220,255,.2);border-radius:28px;background:rgba(10,20,36,.9);box-shadow:0 26px 70px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07);text-align:center;-webkit-animation:rise .7s ease-out both;animation:rise .7s ease-out both}
+  .panel:before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:linear-gradient(90deg,rgba(84,230,255,0),rgba(84,230,255,.75),rgba(139,124,255,0))}
+  .eyebrow{margin:0;color:#79e7d0;font-size:11px;font-weight:bold;letter-spacing:3px;line-height:1.4;text-transform:uppercase}
+  h1{margin:10px 0 4px;color:#f0f7ff;font-size:46px;line-height:1.05;letter-spacing:2px;font-weight:bold;text-transform:lowercase;text-shadow:0 0 26px rgba(84,230,255,.2)}
+  .tagline{margin:0;color:#8fa6bd;font-size:14px;letter-spacing:.4px}
+  .status-line{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:22px;color:#8fa6bd;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+  .status-dot{display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:50%;background:#65e6b3;box-shadow:0 0 0 4px rgba(101,230,179,.1),0 0 14px rgba(101,230,179,.7)}
+  #gobtn{display:block;margin:28px auto 0;width:100%;max-width:420px;min-height:94px;padding:24px 18px;border:1px solid rgba(84,230,255,.48);border-radius:20px;background:linear-gradient(135deg,#122b3c,#171f46);color:#eefcff;font-size:42px;font-weight:bold;letter-spacing:4px;text-shadow:0 2px 10px rgba(0,0,0,.25);-webkit-appearance:none;appearance:none;box-shadow:0 16px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.1);-webkit-transition:-webkit-transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}
+  #gobtn:hover,#gobtn:focus{border-color:#54e6ff;background:linear-gradient(135deg,#16394d,#1d2758);box-shadow:0 20px 42px rgba(23,162,209,.2),inset 0 1px 0 rgba(255,255,255,.14)}
+  #gobtn:focus{outline:3px solid rgba(84,230,255,.55);outline-offset:4px}
+  #gobtn:active{-webkit-transform:translateY(2px) scale(.99);transform:translateY(2px) scale(.99)}
+  #gobtn[disabled]{color:#7c8a9b;border-color:rgba(124,138,155,.28);background:linear-gradient(135deg,#111a27,#141827);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);cursor:wait}
+  #gobtn.done{color:#071712;border-color:#65e6b3;background:linear-gradient(135deg,#65e6b3,#7bf0cf);text-shadow:none}
+  #gobtn.bad{color:#fff0f3;border-color:#ff6b8a;background:linear-gradient(135deg,#51283c,#321e3a)}
+  #gobtn:not([disabled]){-webkit-animation:pulse 2.8s ease-in-out infinite;animation:pulse 2.8s ease-in-out infinite}
+  #rail{width:100%;max-width:420px;height:8px;margin:24px auto 0;background:#182331;border-radius:8px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.55)}
+  #fill{height:100%;width:0;background:linear-gradient(90deg,#54e6ff,#65e6b3);border-radius:8px;-webkit-transition:width .45s cubic-bezier(.2,.8,.2,1),background .25s ease,box-shadow .25s ease;transition:width .45s cubic-bezier(.2,.8,.2,1),background .25s ease,box-shadow .25s ease;box-shadow:0 0 16px rgba(101,230,179,.55)}
+  #fill.done{background:#65e6b3;box-shadow:0 0 18px rgba(101,230,179,.8)} #fill.bad{background:#ff6b8a;box-shadow:0 0 18px rgba(255,107,138,.65)}
+  #gostat{margin-top:15px;min-height:22px;color:#8fa6bd;font:13px/1.5 Consolas,monospace;direction:ltr;text-align:center} #gostat.ok{color:#65e6b3} #gostat.bad{color:#ff8da5}
+  .footnote{margin:22px 0 0;color:#5f7288;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+  @-webkit-keyframes drift{0%{-webkit-transform:translate3d(0,0,0) scale(1);transform:translate3d(0,0,0) scale(1)}100%{-webkit-transform:translate3d(4vw,3vw,0) scale(1.08);transform:translate3d(4vw,3vw,0) scale(1.08)}}
+  @keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(4vw,3vw,0) scale(1.08)}}
+  @-webkit-keyframes rise{0%{opacity:0;-webkit-transform:translateY(18px);transform:translateY(18px)}100%{opacity:1;-webkit-transform:translateY(0);transform:translateY(0)}}
+  @keyframes rise{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(0)}}
+  @-webkit-keyframes pulse{0%,100%{box-shadow:0 16px 34px rgba(0,0,0,.28),0 0 0 rgba(84,230,255,0)}50%{box-shadow:0 20px 44px rgba(0,0,0,.32),0 0 24px rgba(84,230,255,.16)}}
+  @keyframes pulse{0%,100%{box-shadow:0 16px 34px rgba(0,0,0,.28),0 0 0 rgba(84,230,255,0)}50%{box-shadow:0 20px 44px rgba(0,0,0,.32),0 0 24px rgba(84,230,255,.16)}}
+  @media (max-width:520px){.panel{padding:28px 18px 24px;border-radius:22px}h1{font-size:38px}.eyebrow{letter-spacing:2px}#gobtn{font-size:34px;min-height:82px}}
+  @media (prefers-reduced-motion:reduce){*,*:before,*:after{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="state"></div><div id="out"></div>
+<main>
+  <section class="panel" aria-label="REIS 14.04 jailbreak interface">
+    <p class="eyebrow">REIS SYSTEM / FW 14.04</p>
+    <h1>reis 14.04 jb</h1>
+    <p class="tagline">One button. One clean launch sequence.</p>
+    <div class="status-line"><span class="status-dot" aria-hidden="true"></span><span>Console link standby</span></div>
+    <button id="gobtn" type="button" disabled>WAIT</button>
+    <div id="rail" aria-hidden="true"><div id="fill"></div></div>
+    <div id="gostat" aria-live="polite"></div>
+    <p class="footnote">Homebrew interface / 14.04</p>
+  </section>
+</main>
+
+<script>
+/* ES5 ONLY on purpose: this runs before anything else on the console.
+   ---------------------------------------------------------------------
+   THE ADDRESS BAR.
+   The bootstrap reads its settings out of location.search, and it is never
+   edited here, so they have to be in the URL when the module loads:
+     chain_afunix.js  repl, verbose, h1, primattempts
+     core.js          slots          <- 5000000 is MEASURED; 500000 gives
+                                        source-covered=false and ADDROF-FAIL
+   They are therefore pushed in with history.replaceState -- no navigation,
+   no second page load -- and taken straight back out again the moment the
+   console's own REPL is up. Waiting for the REPL is not a guess: it only
+   comes up after the whole primitive is built, so every one of those reads
+   is long past by then. (`auto` is NOT read by anything in the chain; the
+   old 14.02 page invented it for its own redirect, which is why there is no
+   redirect here at all.) */
+(function(){
+  var Q = "h1=1&repl=1&verbose=1&slots=5000000&primattempts=3";
+  var BARE = location.pathname;
+  function set(q){
+    try{ history.replaceState(null, "", q ? (BARE + "?" + q) : BARE); }catch(e){}
+  }
+  if(location.search.indexOf("slots=")<0) set(Q);
+  window.__cleanBar = function(){ set(""); };
+})();
+</script>
+
+<script>
+(function(){
+  var b=document.getElementById("gobtn"),s=document.getElementById("gostat"),
+      f=document.getElementById("fill"),armed=false,pressed=false;
+
+  function get(u,cb){
+    var x=new XMLHttpRequest();
+    x.open("GET",u+(u.indexOf("?")<0?"?":"&")+"_="+(+new Date()),true);
+    x.onreadystatechange=function(){
+      if(x.readyState!==4)return;
+      var j=null;try{j=JSON.parse(x.responseText);}catch(e){}
+      cb(x.status,j);
+    };
+    try{x.send(null);}catch(e){cb(0,null);}
+  }
+
+  /* ARMING. Not pressable until the console's own REPL is long-polling
+     GET /cmd -- that is what executes the stages, so arming on anything
+     else would queue work nothing is listening for. */
+  var waited=0,arm=setInterval(function(){
+    waited+=1000;
+    get("/jbstat",function(st,j){
+      if(j&&j.page_alive&&!armed&&!pressed){
+        armed=true;clearInterval(arm);
+        if(window.__cleanBar)window.__cleanBar();   /* settings are read; tidy up */
+        b.disabled=false;b.textContent="JB";s.textContent="";
+        try{b.focus();}catch(e){}
+      }
+    });
+    if(waited>240000&&!armed){
+      clearInterval(arm);b.className="bad";s.className="bad";
+      s.textContent="primitive did not come up - cold boot and reload";
+    }
+  },1000);
+
+  b.onclick=function(){
+    if(b.disabled||pressed)return;
+    pressed=true;b.disabled=true;b.textContent="RUN";
+    s.className="";s.textContent="";
+    get("/jb",function(st,j){
+      if(!j||!j.ok){
+        b.className="bad";s.className="bad";
+        s.textContent=(j&&j.why)||("http "+st);
+        return;
+      }
+      var poll=setInterval(function(){
+        get("/jbstat",function(st2,k){
+          if(!k)return;
+          var tot=k.total||7;
+          f.style.width=Math.round((k.step||0)/tot*100)+"%";
+          if(k.state==="running"){
+            b.textContent="RUN "+(k.step||0)+"/"+tot;
+            s.textContent=k.phase||"";
+          }else if(k.state==="done"){
+            clearInterval(poll);
+            f.className="done";f.style.width="100%";
+            b.className="done";b.textContent="DONE";
+            s.className="ok";s.textContent="";
+          }else if(k.state==="failed"){
+            clearInterval(poll);
+            f.className="bad";b.className="bad";b.textContent="STOP";
+            s.className="bad";s.textContent=k.err||"stopped";
+          }
+        });
+      },1000);
+    });
+  };
+})();
+</script>
+
+<script>
+(function(){
+  var m=document.createElement("script");m.type="module";
+  m.src="./chain_afunix.js?v=fw1404-jb2";document.body.appendChild(m);
+})();
+</script>
+</body>
+</html>
